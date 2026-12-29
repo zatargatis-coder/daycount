@@ -853,6 +853,24 @@ function setSyncStatus(s, note) {
       : s === "ok" ? "已同步" + (syncNote ? "（" + syncNote + "）" : "")
       : "同步失敗：" + syncNote;
   }
+  setBanner();
+}
+
+/* 清單上方的提示條：沒鑰匙 / 同步失敗時提醒，點一下就開設定 */
+function setBanner() {
+  var el = document.getElementById("banner");
+  if (!el) return;
+  var hasToken = !!(syncCfg && syncCfg.token);
+  if (!hasToken) {
+    el.className = "";
+    el.textContent = "尚未開啟同步：這台裝置要先貼一次鑰匙 → 點這裡";
+  } else if (syncStatus === "err") {
+    el.className = "err";
+    el.textContent = "同步失敗：" + (syncNote || "請檢查網路或權杖") + " → 點這裡";
+  } else {
+    el.className = "hide";
+    el.textContent = "";
+  }
 }
 
 function syncNow() {
@@ -932,6 +950,12 @@ function closeGate() {
 
 var syncBtnEl = document.getElementById("syncBtn");
 if (syncBtnEl) syncBtnEl.addEventListener("click", function (e) {
+  e.preventDefault();
+  openGate();
+});
+
+var bannerEl = document.getElementById("banner");
+if (bannerEl) bannerEl.addEventListener("click", function (e) {
   e.preventDefault();
   openGate();
 });
