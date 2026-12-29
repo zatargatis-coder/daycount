@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1c1e">
+<title>倒數</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+
+  <div id="cal">
+    <div id="calHead">
+      <button class="nav" id="calPrev" type="button" title="上個月">‹</button>
+      <span id="calTitle"></span>
+      <button class="nav" id="calNext" type="button" title="下個月">›</button>
+      <button class="nav" id="calToday" type="button" title="回到這個月">今</button>
+      <button class="nav fs" id="fsMinus" type="button" title="字小一點">A－</button>
+      <button class="nav fs" id="fsPlus" type="button" title="字大一點">A＋</button>
+      <button class="nav sync off" id="syncBtn" type="button" title="同步：未設定（點一下設定）">⇅</button>
+      <span id="doneToggle" role="button" title="顯示／收起已完成的項目"></span>
+    </div>
+    <div id="calGrid"></div>
+  </div>
+
+  <div id="add">
+    <input id="addInput" type="text" autocomplete="off" spellcheck="false"
+           placeholder="＋ 名稱 日期（日期可省略）按 Enter">
+    <button id="addBtn" type="button" title="新增（也可以直接按 Enter）">＋</button>
+  </div>
+
+  <div id="remind"></div>
+
+  <div id="list"></div>
+  <div id="empty">還沒有項目，在上面打一個名字就好</div>
+</div>
+
+<div id="gate" class="hide">
+  <div class="gateBox">
+    <div class="gateT">手機與電腦同步</div>
+    <div class="gateD">
+      貼上 GitHub 存取權杖就能同步（只需設定一次）。<br>
+      留空＝只用這台裝置，不同步。
+    </div>
+    <input id="gateToken" type="password" autocomplete="off" spellcheck="false"
+           placeholder="github_pat_…">
+    <div class="gateRow">
+      <button id="gateSave" type="button">儲存並同步</button>
+      <button id="gateClose" type="button" class="ghost">關閉</button>
+    </div>
+    <div id="gateMsg"></div>
+  </div>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
