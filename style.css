@@ -1,0 +1,468 @@
+:root {
+  --fs: 14px;              /* 由 app.js 的 A－ / A＋ 調整，整個介面一起縮放 */
+  --fg: #1c1c1e;
+  --fg-dim: #6f6f76;
+  --line: rgba(0, 0, 0, .09);
+  --field: rgba(0, 0, 0, .05);
+  --hover: rgba(0, 0, 0, .055);
+  --red: #d93b2b;
+  --orange: #d1741b;
+  --blue: #2f6fd0;
+  --gray: #8b8b90;
+  --purple: #8a5cd6;
+  --green: #2f9e63;
+  --warn: rgba(217, 108, 27, .12);
+  --mark: rgba(232, 138, 40, .20);
+  --panel: #ffffff;
+}
+body[data-theme="dark"] {
+  --fg: #ececec;
+  --fg-dim: #9a9aa2;
+  --line: rgba(255, 255, 255, .1);
+  --field: rgba(255, 255, 255, .09);
+  --hover: rgba(255, 255, 255, .075);
+  --red: #ff7a6b;
+  --orange: #ffb45c;
+  --blue: #7fb0ff;
+  --gray: #8e8e96;
+  --purple: #c79bff;
+  --green: #66d69b;
+  --warn: rgba(255, 180, 92, .14);
+  --mark: rgba(255, 170, 90, .22);
+  --panel: #2b2b30;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--fg);
+  font-family: "Microsoft JhengHei", "PingFang TC", "Segoe UI", system-ui, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.4;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: .3em .55em .55em;
+  gap: .2em;
+}
+
+/* ---------- 月曆（速查用，可縮放） ---------- */
+
+#cal { flex: 0 0 auto; }
+
+#calHead {
+  display: flex;
+  align-items: center;
+  gap: .25em;
+  height: 1.55em;
+  font-size: .84em;
+}
+
+#calTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#calHead .nav {
+  flex: 0 0 auto;
+  min-width: 1.35em;
+  height: 1.25em;
+  padding: 0 .2em;
+  border: 0;
+  border-radius: .3em;
+  background: transparent;
+  color: var(--fg-dim);
+  font-family: inherit;
+  font-size: 1em;
+  line-height: 1;
+  cursor: pointer;
+}
+#calHead .nav:hover { background: var(--hover); color: var(--fg); }
+#calHead .nav.fs { font-size: .9em; letter-spacing: -.02em; }
+
+#doneToggle {
+  flex: 0 0 auto;
+  padding: 0 .35em;
+  height: 1.25em;
+  line-height: 1.25em;
+  border-radius: .6em;
+  font-size: .95em;
+  color: var(--green);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#doneToggle:hover, #doneToggle.on { background: var(--hover); }
+#doneToggle.hide { display: none; }
+
+#calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: .86em;
+  margin-top: .15em;
+  row-gap: .1em;
+}
+
+.calDow {
+  text-align: center;
+  color: var(--fg-dim);
+  height: 1.5em;
+  line-height: 1.5em;
+  font-size: .82em;
+}
+
+.calDay {
+  position: relative;
+  text-align: center;
+  height: 1.85em;
+  line-height: 1.85em;
+  border-radius: .35em;
+  cursor: pointer;
+}
+.calDay:hover { background: var(--hover); }
+.calDay.blank { cursor: default; }
+.calDay.blank:hover { background: transparent; }
+
+/* 這天有事：整格上底色 + 底部一條槓，看得出來 */
+.calDay.has {
+  background: var(--mark);
+  color: var(--orange);
+  font-weight: 700;
+}
+.calDay.has::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: .18em;
+  width: 46%;
+  height: .16em;
+  min-height: 2px;
+  border-radius: .1em;
+  background: var(--orange);
+}
+
+.calDay.today {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+.calDay.today.has::after { background: #fff; }
+.calDay.sun { color: var(--red); }
+.calDay.sun.has { color: var(--orange); }
+.calDay.sun.today { color: #fff; }
+
+/* ---------- 新增列 ---------- */
+
+#add { flex: 0 0 auto; display: flex; gap: .4em; }
+
+#addInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 2em;
+  padding: 0 .55em;
+  border: 1px solid var(--line);
+  border-radius: .55em;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: .92em;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#addInput::placeholder { color: var(--fg-dim); opacity: .85; }
+#addInput:focus { border-color: var(--blue); background: var(--hover); }
+#addInput.bad { border-color: var(--red); }
+
+#addBtn {
+  flex: 0 0 auto;
+  width: 2.1em;
+  height: 2em;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: .55em;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: 1em;
+  cursor: pointer;
+}
+#addBtn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ---------- 到期提示列 ---------- */
+
+#remind {
+  flex: 0 0 auto;
+  display: none;
+  padding: .2em .5em;
+  border-radius: .5em;
+  background: var(--warn);
+  font-size: .86em;
+  line-height: 1.35;
+  color: var(--fg);
+}
+#remind.on { display: block; }
+#remind b { color: var(--red); font-weight: 600; }
+
+/* ---------- 清單 ---------- */
+
+#list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-top: .1em;
+}
+#list::-webkit-scrollbar { width: .45em; }
+#list::-webkit-scrollbar-thumb { background: var(--line); border-radius: .3em; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 2.05em;
+  padding: .1em .2em;
+  border-radius: .5em;
+}
+.row:hover { background: var(--hover); }
+
+.row .chk {
+  flex: 0 0 auto;
+  width: 1.15em;
+  height: 1.15em;
+  border: 1.4px solid var(--line);
+  border-radius: .28em;
+  cursor: pointer;
+  text-align: center;
+  line-height: .95em;
+  font-size: .95em;
+  color: transparent;
+}
+.row .chk:hover { border-color: var(--green); color: var(--green); opacity: .6; }
+.row.done .chk { background: var(--green); border-color: var(--green); color: #fff; }
+
+.row .name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.row .date {
+  flex: 0 0 auto;
+  color: var(--fg-dim);
+  font-size: .78em;
+  font-variant-numeric: tabular-nums;
+  padding: .12em .32em;
+  border-radius: .35em;
+  background: var(--field);
+  cursor: text;
+}
+.row .date.none { opacity: .5; }
+
+.row .days {
+  flex: 0 0 auto;
+  font-size: .86em;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 4.6em;
+}
+.days.red    { color: var(--red); }
+.days.orange { color: var(--orange); }
+.days.blue   { color: var(--blue); }
+.days.gray   { color: var(--gray); }
+.days.purple { color: var(--purple); }
+.days.green  { color: var(--green); }
+
+.row.done .name { color: var(--fg-dim); text-decoration: line-through; }
+.row.done .date, .row.done .days { opacity: .75; }
+
+.row .del {
+  flex: 0 0 auto;
+  width: 1.25em;
+  height: 1.25em;
+  line-height: 1.1em;
+  text-align: center;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg-dim);
+  font-size: .85em;
+  cursor: pointer;
+  opacity: 0;
+}
+.row:hover .del { opacity: 1; }
+.row .del:hover { background: var(--red); color: #fff; }
+
+.row input.editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 1.6em;
+  padding: 0 .4em;
+  border: 1px solid var(--blue);
+  border-radius: .4em;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: .92em;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.row input.editor.bad { border-color: var(--red); }
+
+.sep {
+  margin: .3em .2em .1em;
+  padding-top: .3em;
+  border-top: 1px solid var(--line);
+  font-size: .74em;
+  color: var(--fg-dim);
+}
+
+#empty {
+  color: var(--fg-dim);
+  font-size: .86em;
+  padding: .6em .3em;
+  text-align: center;
+}
+#empty.hide { display: none; }
+
+/* ---------- 同步按鈕 ---------- */
+
+#calHead .nav.sync {
+  font-size: 1em;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+#calHead .nav.sync.off { color: var(--fg-dim); opacity: .45; }
+#calHead .nav.sync.syncing { color: var(--blue); }
+#calHead .nav.sync.ok { color: var(--green); }
+#calHead .nav.sync.err { color: var(--red); opacity: 1; }
+
+/* ---------- 同步設定面板 ---------- */
+
+#gate {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1em;
+  background: rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+#gate.hide { display: none; }
+
+.gateBox {
+  width: 100%;
+  max-width: 24em;
+  padding: .9em 1em 1em;
+  border-radius: .8em;
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, .38);
+}
+
+.gateT {
+  font-size: 1.02em;
+  font-weight: 700;
+  margin-bottom: .35em;
+}
+
+.gateD {
+  font-size: .82em;
+  line-height: 1.5;
+  color: var(--fg-dim);
+  margin-bottom: .6em;
+}
+
+#gateToken {
+  width: 100%;
+  height: 2.2em;
+  padding: 0 .55em;
+  border: 1px solid var(--line);
+  border-radius: .5em;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+  font-size: .82em;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#gateToken:focus { border-color: var(--blue); }
+
+.gateRow {
+  display: flex;
+  gap: .5em;
+  margin-top: .7em;
+}
+
+.gateRow button {
+  flex: 1 1 auto;
+  height: 2.2em;
+  border: 1px solid var(--blue);
+  border-radius: .5em;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-size: .9em;
+  cursor: pointer;
+}
+.gateRow button.ghost {
+  flex: 0 0 auto;
+  padding: 0 .9em;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--fg-dim);
+}
+.gateRow button.ghost:hover { color: var(--fg); }
+
+#gateMsg {
+  margin-top: .5em;
+  font-size: .78em;
+  line-height: 1.45;
+  color: var(--fg-dim);
+  word-break: break-all;
+}
+
+/* ---------- 手機（窄螢幕） ---------- */
+
+@media (max-width: 520px) {
+  #wrap {
+    padding: .4em .65em calc(.7em + env(safe-area-inset-bottom));
+  }
+  #calGrid { font-size: .95em; }
+  .calDay { height: 2.15em; line-height: 2.15em; }
+  .calDow { height: 1.7em; line-height: 1.7em; }
+  #addInput { height: 2.3em; }
+  #addBtn { height: 2.3em; width: 2.4em; }
+  .row { min-height: 2.5em; padding: .15em .25em; }
+  .row .chk { width: 1.35em; height: 1.35em; line-height: 1.15em; }
+  .row .del { opacity: .55; width: 1.6em; height: 1.6em; }
+  .row .date { font-size: .82em; padding: .16em .4em; }
+  .row .days { min-width: 5.2em; }
+  #list { -webkit-overflow-scrolling: touch; }
+  #calHead { height: 1.9em; }
+  #calHead .nav { min-width: 1.7em; height: 1.6em; }
+}
